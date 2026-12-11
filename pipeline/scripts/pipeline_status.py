@@ -39,6 +39,10 @@ def main():
     route = read(proj, "qc", "route.md")
     qc_clean = "Ready to deliver" in route
     missing_intake = [k for k in ("brand", "domain", "geos", "pages", "intake_confirmed") if not site.get(k)]
+    bon = site.get("bonus") or {}
+    if not (bon.get("offer") and bon.get("source")) or (bon.get("code_required", True) and not str(bon.get("code") or "").strip()):
+        missing_intake.append("verified bonus facts (code or code_required false, offer, source): ask the user for "
+                              "screenshots or values if the brand site cannot be read; nothing else starts before this")
     if not exists(proj, "qc", "config.json"):
         missing_intake.append("qc/config.json")
 

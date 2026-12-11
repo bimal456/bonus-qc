@@ -473,15 +473,14 @@ def main():
 
     # 12 bonus site: code box at the top, numbers and code exactly as in the verified bonus facts
     bon = site.get("bonus") or {}
-    if ptype == "home":
-        bm = re.search(r"^\s*\[\[bonus-code\]\]\s*$", body_np, flags=re.M | re.I)
-        h2s = [m.start() for m in re.finditer(r"^##\s", body_np, flags=re.M)]
-        if not bm:
-            F.append("home page has no [[bonus-code]] marker (the code box goes right after the intro)")
-        elif len(h2s) > 1 and bm.start() > h2s[1]:
-            F.append("[[bonus-code]] is too low: put it right after the intro, before the second H2")
-        if not bon.get("source"):
-            F.append("bonus facts in site.json have no source (Step 1 must read them on the brand's promotions page)")
+    # no [VERIFY] placeholders on a bonus site: an unverified fact is left out, and the core bonus facts are verified in Step 1
+    ph = re.findall(r"\[VERIFY:[^\]]*\]", t + " " + d + " " + h1 + " " + body_np)
+    if ph:
+        F.append(f"{len(ph)} [VERIFY] placeholder(s): leave the unverified fact out (bonus sites never show placeholders); "
+                 "core bonus facts must be verified in Step 1 first")
+    if ptype == "home" and not bon.get("source"):
+        F.append("bonus facts in site.json have no source (Step 1 must read them on the brand's promotions page "
+                 "or get them from the user); do not write the bonus page before that")
     if bon.get("source"):
         code = str(bon.get("code") or "").strip()
         seen_codes = set(re.findall(r"(?:code|koodi|codice|kod|código|bonuscode|promo)\W{0,3}[\"'“«]?([A-Z0-9]{4,15})\b", text))

@@ -127,6 +127,68 @@ def visual(v, img, design_dir, ctx):
             '</figure>')
 
 
+
+BONUS_CORE = ("offer", "source")
+
+
+def bonus_missing(b):
+    """core bonus facts that are not verified yet (code may be empty only when code_required is false)"""
+    miss = [k for k in BONUS_CORE if not b.get(k)]
+    if b.get("code_required", True) and not str(b.get("code") or "").strip():
+        miss.append("code (or code_required: false when the brand shows no code)")
+    return miss
+
+
+def bonus_box_html(ctx):
+    """the code box: offer line, code + copy button (or "no code needed"), claim button, key terms.
+    Everything comes from the verified site.json bonus block; nothing is typed by hand."""
+    b = ctx.get("_bonus") or {}
+    if bonus_missing(b):
+        return ""
+    L = lambda k, d: E(str(ctx.get(k, "") or d))
+    code = str(b.get("code") or "").strip()
+    if code:
+        code_html = (f'<div class="bc-code"><span class="bc-label">{L("code_label", "Bonus code")}</span>'
+                     f'<code class="bc-value">{E(code)}</code>'
+                     f'<button type="button" class="bc-copy" data-code="{E(code)}" data-done="{L("copied", "Copied")}">'
+                     f'{L("copy", "Copy")}</button></div>')
+    else:
+        code_html = f'<div class="bc-code bc-none"><span class="bc-label">{L("no_code", "No bonus code needed")}</span></div>'
+    terms = []
+    if b.get("min_deposit"):
+        terms.append(f'{L("min_deposit_label", "Min. deposit")}: {E(str(b["min_deposit"]))} {E(str(b.get("currency", "")))}')
+    if b.get("wagering"):
+        terms.append(f'{L("wagering_label", "Wagering")}: {E(str(b["wagering"]))}x')
+    if b.get("expiry_days"):
+        terms.append(f'{L("expiry_label", "Valid for")}: {E(str(b["expiry_days"]))} {L("days", "days")}')
+    age = E(str(ctx.get("min_age", "") or "18"))
+    return ('<div class="bonus-code">'
+            f'<p class="bc-offer">{E(str(b.get("offer", "")))}</p>{code_html}'
+            f'<a class="btn btn-main bc-claim" href="{ctx.get("play", "/play")}" rel="nofollow sponsored">'
+            f'<span>{L("claim", "Claim the bonus")}</span><span class="bc-arrow" aria-hidden="true">&rarr;</span></a>'
+            f'<p class="bc-terms">{" &middot; ".join(terms)}{" &middot; " if terms else ""}{age}+ &middot; {L("tc_apply", "T&C apply")}</p>'
+            '</div><script>document.querySelectorAll(".bc-copy").forEach(function(b){if(b.dataset.on)return;b.dataset.on=1;'
+            'b.addEventListener("click",function(){var c=b.dataset.code,d=b.dataset.done;function ok(){var t=b.textContent;'
+            'b.textContent=d;b.classList.add("done");setTimeout(function(){b.textContent=t;b.classList.remove("done")},1500)}'
+            'if(navigator.clipboard){navigator.clipboard.writeText(c).then(ok,ok)}else{var i=document.createElement("input");'
+            'i.value=c;document.body.appendChild(i);i.select();try{document.execCommand("copy")}catch(e){}'
+            'document.body.removeChild(i);ok()}})});</script>')
+
+
+def bonus_trust_html(ctx, site):
+    """small facts row under the code box: only verified facts"""
+    L = lambda k, d: E(str(ctx.get(k, "") or d))
+    items = [f'{E(str(site.get("min_age", 18)))}+ {L("age_only", "only")}']
+    lic = site.get("licence") or {}
+    if lic.get("regulator") and lic.get("source"):
+        items.append(f'{L("licensed_by", "Licensed by")} {E(lic["regulator"])}')
+    b = site.get("bonus") or {}
+    if b.get("free_spins"):
+        items.append(f'{E(str(b["free_spins"]))} {L("free_spins_label", "free spins")}')
+    if not str(b.get("code") or "").strip() and b.get("code_required") is False:
+        items.append(L("no_code", "No bonus code needed"))
+    return '<ul class="hero-trust">' + "".join(f"<li>{x}</li>" for x in items) + "</ul>"
+
 def md_parts(md_text, play_path, host, images, img, design_dir="", ctx=None):
     """Returns (intro_html, sections_html, toc_list)."""
     h = markdown.markdown(md_text, extensions=["tables", "sane_lists"])
@@ -154,37 +216,10 @@ def md_parts(md_text, play_path, host, images, img, design_dir="", ctx=None):
         return tpl_inline.replace("{{play}}", play_path).replace("{{label}}", E(label))
     h = re.sub(r"<p>\s*\[\[cta(?::\s*([^\]]*))?\]\]\s*</p>", cta_button, h, flags=re.I)
 
-    # [[bonus-code]] -> the code box: offer line, code + copy button (or "no code needed"), claim button, key terms.
-    # Everything comes from the verified site.json bonus block; nothing is typed by hand.
+    # [[bonus-code]] in the content: the hero already shows the code box on the bonus page, so the marker
+    # renders it only where the layout has no bonus hero
     def bonus_box(m):
-        b = (ctx or {}).get("_bonus") or {}
-        if not b.get("source"):
-            return '<mark class="verify">[VERIFY: bonus facts not verified in site.json]</mark>'
-        L = lambda k, d: E(str((ctx or {}).get(k, "") or d))
-        code = str(b.get("code") or "").strip()
-        if code:
-            code_html = (f'<div class="bc-code"><span class="bc-label">{L("code_label", "Bonus code")}</span>'
-                         f'<code class="bc-value">{E(code)}</code>'
-                         f'<button type="button" class="bc-copy" data-code="{E(code)}" data-done="{L("copied", "Copied")}">'
-                         f'{L("copy", "Copy")}</button></div>')
-        else:
-            code_html = f'<div class="bc-code bc-none"><span class="bc-label">{L("no_code", "No bonus code needed")}</span></div>'
-        terms = []
-        if b.get("min_deposit"):
-            terms.append(f'{L("min_deposit_label", "Min. deposit")}: {E(str(b["min_deposit"]))} {E(str(b.get("currency", "")))}')
-        if b.get("wagering"):
-            terms.append(f'{L("wagering_label", "Wagering")}: {E(str(b["wagering"]))}x')
-        if b.get("expiry_days"):
-            terms.append(f'{L("expiry_label", "Valid for")}: {E(str(b["expiry_days"]))} {L("days", "days")}')
-        age = E(str((ctx or {}).get("min_age", "") or "18"))
-        return ('<div class="bonus-code">'
-                f'<p class="bc-offer">{E(str(b.get("offer", "")))}</p>{code_html}'
-                f'<a class="btn btn-main bc-claim" href="{play_path}" rel="nofollow sponsored">{L("claim", "Claim the bonus")}</a>'
-                f'<p class="bc-terms">{" &middot; ".join(terms)}{" &middot; " if terms else ""}{age}+ &middot; {L("tc_apply", "T&amp;C apply")}</p>'
-                '</div><script>document.querySelectorAll(".bc-copy").forEach(function(b){b.addEventListener("click",function(){'
-                'var c=b.dataset.code,d=b.dataset.done;function ok(){var t=b.textContent;b.textContent=d;setTimeout(function(){b.textContent=t},1500)}'
-                'if(navigator.clipboard){navigator.clipboard.writeText(c).then(ok,ok)}else{var i=document.createElement("input");i.value=c;'
-                'document.body.appendChild(i);i.select();try{document.execCommand("copy")}catch(e){}document.body.removeChild(i);ok()}})});</script>')
+        return "" if (ctx or {}).get("_box_in_hero") else bonus_box_html(ctx or {})
     h = re.sub(r"<p>\s*\[\[bonus-code\]\]\s*</p>", bonus_box, h, flags=re.I)
 
     # [[calculator: bonus%|max bonus|wagering|b or db]] -> working wagering calculator (home page, after ~20%)
@@ -293,6 +328,14 @@ def main():
             fav_tags += '\n<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">'
 
     problems, built, skipped = [], [], set()
+    # a bonus site is never built (not even as a draft) without the verified code and offer:
+    # a page full of [VERIFY] placeholders in the H1 and the code box is worse than no preview
+    miss = bonus_missing(site.get("bonus") or {})
+    if miss:
+        print("Build stopped: bonus facts not verified in site.json (" + ", ".join(miss) + "). Step 1 (bonus-intake) must read "
+              "them on the brand's own promotions and bonus terms pages, or get screenshots / values from the user. "
+              "No draft is built with placeholders.")
+        sys.exit(1)
     no_seo, no_hreflang = [], []
     for g in site["geos"]:
         geo = g["code"]
@@ -357,10 +400,14 @@ def main():
             order = layouts.get(f"{geo}/{name}") or layouts.get(ptype) or layouts.get("other", ["hero", "content"])
             ctx = dict(common)
             ctx.update({"h1": E(meta.get("h1", "")), "intro": intro, "page_type": ptype, "hero_img": hero_img})
+            bonus_hero = ptype == "home" and bool(tpl("blocks/hero_bonus")) and "hero" in order
+            if bonus_hero:
+                ctx.update({"bonus_box": bonus_box_html(ctx), "hero_trust": bonus_trust_html(ctx, site), "_box_in_hero": True,
+                            "offer": E(str((site.get("bonus") or {}).get("offer", "")))})
             blocks = []
             for b in order:
                 kind, _, key = b.partition(":")
-                t = tpl("blocks/" + kind)
+                t = tpl("blocks/hero_bonus") if (kind == "hero" and bonus_hero) else tpl("blocks/" + kind)
                 if not t:
                     skipped.add(f"block template '{kind}'")
                     continue
@@ -396,7 +443,7 @@ def main():
                         for p in providers)
                 elif kind == "content":
                     c["sections"] = sections
-                    c["intro_if_no_hero"] = "" if "hero" in order else intro
+                    c["intro_if_no_hero"] = intro if (bonus_hero or "hero" not in order) else ""
                     toc_on = False  # bonus sites: never a table of contents
                     c["toc"] = ("".join(f'<li><button type="button" data-jump="{sid}">{E(t2)}</button></li>'
                                         for sid, t2 in toc) if toc_on and toc else "")
@@ -424,6 +471,15 @@ def main():
             else:
                 ctx["breadcrumb"] = ""
             page_html = fill(tpl("base"), ctx)
+            if bonus_hero and ctx.get("bonus_box") and "sticky-cta" not in page_html:
+                # mobile: the offer and the claim button stay in reach once the hero is scrolled away (outside <main>)
+                bar = (f'<div class="sticky-cta" hidden><span class="sc-offer">{ctx.get("offer", "")}</span>'
+                       f'<a class="btn btn-main" href="{ctx.get("play", "/play")}" rel="nofollow sponsored">'
+                       f'{E(str(ctx.get("claim", "") or "Claim the bonus"))}</a></div>'
+                       '<script>(function(){var b=document.querySelector(".sticky-cta"),h=document.querySelector(".hero-bonus");'
+                       'if(!b||!h||!("IntersectionObserver" in window))return;b.hidden=false;new IntersectionObserver(function(e)'
+                       '{b.classList.toggle("on",!e[0].isIntersecting)}).observe(h)})();</script>')
+                page_html = page_html.replace("</body>", bar + "</body>", 1)
             if ctx["breadcrumb"] and 'class="crumbs"' not in page_html:
                 page_html = re.sub(r"(<main\b[^>]*>)", r"\1" + ctx["breadcrumb"].replace("\\", "\\\\"), page_html, count=1)
             if fav_tags and 'rel="icon"' not in page_html:
