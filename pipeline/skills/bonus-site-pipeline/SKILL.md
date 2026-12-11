@@ -10,7 +10,7 @@ This pipeline builds **bonus-code sites**: one main page per geo at `/` (the bon
 You are the coordinator. You do not write content, design pages or edit SEO files yourself. Each step runs as its own agent with its own skill; you start the agents, check their output with the scripts, enforce the gates, and keep the user informed.
 
 ## 0. Setup
-1. Get the public repo: `git clone https://github.com/bimal456/bonus-qc /tmp/bonus-qc` (public repo, no login needed; if it is already there, `git -C /tmp/bonus-qc pull`). Works on any account; use add_repo (owner `bimal456`, repo `brand-qc`) only if git cannot reach github.com. Install: `pip install beautifulsoup4 lxml playwright --break-system-packages` and `python3 -m playwright install chromium`.
+1. Get the public repo: `git clone https://github.com/bimal456/bonus-qc /tmp/bonus-qc` (public repo, no login needed; if it is already there, `git -C /tmp/bonus-qc pull`). Works on any account; use add_repo (owner `bimal456`, repo `bonus-qc`) only if git cannot reach github.com. Install: `pip install beautifulsoup4 lxml playwright --break-system-packages` and `python3 -m playwright install chromium`.
 2. Inputs from the user: **brand, geo(s), domain**. Optional: reference site, affiliate link, page list, criteria that differ from the defaults. Ask only for brand, geo and domain if missing; everything else Step 1 collects.
 3. Project folder: the folder the user names, an existing project folder for this domain, or else `/tmp/projects/<domain>/`. If the user attached a `project-<domain>.zip` from an earlier chat, unzip it there and continue from where it stopped.
 4. **Step 0 readiness check (every account, every session, before anything else):**
@@ -90,7 +90,7 @@ Whenever you stop (at a gate, waiting for the user, or at the end), zip the proj
 5. If a step agent has no gConsole MCP tools, run the bonus-deployer steps yourself in this chat, with the same rules.
 
 ## 8. Final QC on the live site
-1. Run Brand QC on the live URL: `python3 /tmp/bonus-qc/brand_qc.py https://<domain> --config <project>/qc/config.json --out <project>/qc/live`. If the workspace cannot reach the domain, use `browser_qc.js` in the user's browser as the brand-qc skill says.
+1. Run Bonus QC on the live URL: `python3 /tmp/bonus-qc/brand_qc.py https://<domain> --config <project>/qc/config.json --out <project>/qc/live`. If the workspace cannot reach the domain, use `browser_qc.js` in the user's browser as the bonus-qc skill says.
 2. Also check what only the live site shows: http to https and www redirects, `/play` redirect through the router, no 404 on the sitemap URLs, hreflang and canonical pointing at the live domain.
 3. Live-only problems (redirects, router, domain, certificate) go back to the `bonus-deployer` agent; site problems go through `qc_route.py` to their owners as in Step 6, then rebuild, redeploy (update the same worker, no new question about the account) and run this step again. Max two rounds, then the user decides.
 4. Final report: live URL, account and worker name, live QC verdict, open items (affiliate link in the router, Search Console submission).
