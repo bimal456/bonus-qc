@@ -1,0 +1,142 @@
+{
+  "brand": "Donbet",
+  "brand_aliases": [
+    "Donbet Casino",
+    "DonBet"
+  ],
+  "avoid_names": [],
+  "domain": "donbet-bonuscode.com",
+  "site_type": "bonus",
+  "reference_site": "",
+  "play_path": "/play",
+  "affiliate_link": "PLACEHOLDER - keep /play redirect",
+  "geos": [
+    {
+      "code": "uk",
+      "prefix": "/",
+      "hreflang": "en-GB",
+      "html_lang": "en",
+      "location_name": "United Kingdom",
+      "language_code": "en"
+    }
+  ],
+  "voice": {
+    "brand_person": "first person (we / our / Donbet)",
+    "address_reader_as_you": false,
+    "faq_style": "numbered dropdown",
+    "notes": "bonus-code site in the brand's own voice"
+  },
+  "criteria": {
+    "word_count": {
+      "home": 4000,
+      "mandatory": 1000
+    },
+    "allow_noindex": false,
+    "external_links": "geo responsible-gambling resources only",
+    "other_brands_named": false,
+    "header_page_links": false,
+    "dates_in_content": false,
+    "extra_rules": []
+  },
+  "pages": [
+    {
+      "slug": "/",
+      "type": "home",
+      "keywords": {
+        "uk": "donbet bonus code"
+      },
+      "keyword_cluster": {
+        "uk": [
+          "donbet promo code",
+          "donbet no deposit bonus code",
+          "donbet free spins code",
+          "donbet welcome bonus"
+        ]
+      }
+    },
+    {
+      "slug": "/responsible-gambling",
+      "type": "mandatory",
+      "keywords": {
+        "uk": ""
+      }
+    },
+    {
+      "slug": "/terms",
+      "type": "mandatory",
+      "keywords": {
+        "uk": ""
+      }
+    },
+    {
+      "slug": "/privacy-policy",
+      "type": "mandatory",
+      "keywords": {
+        "uk": ""
+      }
+    },
+    {
+      "slug": "/about-us",
+      "type": "mandatory",
+      "keywords": {
+        "uk": ""
+      }
+    },
+    {
+      "slug": "/contact",
+      "type": "mandatory",
+      "keywords": {
+        "uk": ""
+      }
+    }
+  ],
+  "bonus": {
+    "code": "",
+    "code_required": false,
+    "offer": "",
+    "percent": 0,
+    "max_bonus": 0,
+    "currency": "",
+    "free_spins": 0,
+    "min_deposit": 0,
+    "wagering": 0,
+    "wagering_base": "b or db",
+    "max_cashout": "",
+    "expiry_days": 0,
+    "eligible_games": "",
+    "max_bet": "",
+    "countries": "",
+    "other_promos": [
+      {
+        "name": "",
+        "terms": "",
+        "source": ""
+      }
+    ],
+    "source": "",
+    "terms_source": "",
+    "checked": ""
+  },
+  "brand_assets": {
+    "logo": "",
+    "colors": [],
+    "fonts": [],
+    "screenshots": [],
+    "source": "brand site / user supplied"
+  },
+  "facts": [],
+  "link_router": true,
+  "operator": {
+    "name": "",
+    "company_number": "",
+    "source": ""
+  },
+  "licence": {
+    "regulator": "",
+    "number": "",
+    "source": ""
+  },
+  "same_as": [],
+  "contact_email": "support@donbet-bonuscode.com",
+  "min_age": 18
+}

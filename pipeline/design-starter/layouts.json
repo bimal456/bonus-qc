@@ -1,0 +1,5 @@
+{
+  "home": ["hero", "content", "games:popular", "providers"],
+  "other": ["hero", "content"],
+  "mandatory": ["content"]
+}
